@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Matching-Aufgabe Wortschatz A2</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --accent: #2563eb;
+      --accent-soft: #dbeafe;
+      --ok: #166534;
+      --ok-bg: #dcfce7;
+      --bad: #991b1b;
+      --bad-bg: #fee2e2;
+      --border: #e5e7eb;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .wrap {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.05);
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 2rem;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .intro {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: var(--accent-soft);
+      color: #1e3a8a;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .progress {
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .group-title {
+      margin: 0 0 6px;
+      font-size: 1.45rem;
+    }
+
+    .group-subtitle {
+      margin: 0 0 20px;
+      color: var(--muted);
+    }
+
+    .task-list {
+      display: grid;
+      gap: 14px;
+    }
+
+    .task-item {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      background: #fafafa;
+    }
+
+    .task-label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    select {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      font-size: 0.98rem;
+      background: white;
+    }
+
+    .feedback {
+      margin-top: 8px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      min-height: 20px;
+    }
+
+    .correct { color: var(--ok); }
+    .incorrect { color: var(--bad); }
+
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 24px;
+      flex-wrap: wrap;
+    }
+
+    .right-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .primary {
+      background: var(--accent);
+      color: white;
+    }
+
+    .secondary {
+      background: white;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .hidden { display: none; }
+
+    .result-box {
+      margin-top: 20px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      font-weight: 700;
+    }
+
+    .neutral {
+      background: #eef2ff;
+      color: #3730a3;
+    }
+
+    .success {
+      background: var(--ok-bg);
+      color: var(--ok);
+    }
+
+    .error {
+      background: var(--bad-bg);
+      color: var(--bad);
+    }
+
+    .finish-actions {
+      margin-top: 18px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 640px) {
+      .wrap { padding: 14px; }
+      .card { padding: 16px; }
+      h1 { font-size: 1.6rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="card">
+      <h1>Matching-Aufgabe: Wortschatz A2</h1>
+      <p class="subtitle">Pro Seite sehen Sie eine Wortgruppe. Wählen Sie bei jedem Wort direkt die richtige Bedeutung im Dropdown-Menü.</p>
+      <div class="intro">
+        <strong>Anleitung:</strong> Lesen Sie das Wort und wählen Sie die passende Bedeutung. Danach klicken Sie auf <strong>„Prüfen“</strong>. Mit <strong>„Weiter“</strong> kommen Sie zur nächsten Gruppe.
+      </div>
+    </section>
+
+    <section class="card" id="quizCard" style="margin-top: 20px;">
+      <div class="topbar">
+        <div class="progress" id="progressText"></div>
+      </div>
+
+      <h2 class="group-title" id="groupTitle"></h2>
+      <p class="group-subtitle" id="groupSubtitle"></p>
+
+      <div class="task-list" id="taskList"></div>
+
+      <div class="nav">
+        <button class="secondary" id="prevBtn" onclick="prevGroup()">Zurück</button>
+        <div class="right-actions">
+          <button class="secondary" onclick="checkCurrentGroup()">Prüfen</button>
+          <button class="primary" id="nextBtn" onclick="nextGroup()">Weiter</button>
+        </div>
+      </div>
+
+      <div id="groupResult" class="result-box neutral">Noch nicht geprüft.</div>
+    </section>
+
+    <section class="card hidden" id="finishCard" style="margin-top: 20px;">
+      <h2 class="group-title">Fertig</h2>
+      <p class="group-subtitle">Sie haben alle 4 Gruppen bearbeitet.</p>
+      <div id="finalResult" class="result-box neutral">Gesamtergebnis erscheint nach dem Prüfen.</div>
+      <div class="finish-actions">
+        <button class="secondary" onclick="showAllSolutions()">Alle Lösungen zeigen</button>
+        <button class="secondary" onclick="resetAll()">Neu starten</button>
+        <button class="primary" onclick="goToGroup(0)">Noch einmal bearbeiten</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const groups = [
+      {
+        title: 'Gruppe 1: Reisen & Verkehr',
+        subtitle: 'Wählen Sie die richtige Bedeutung.',
+        items: [
+          {
+            word: 'der Zug fällt aus',
+            answer: 'Der Zug fährt nicht.',
+            options: ['Der Zug fährt nicht.', 'Der Zug kommt pünktlich an.', 'Man fährt mit einem anderen Zug weiter.']
+          },
+          {
+            word: 'umsteigen',
+            answer: 'Man fährt mit einem anderen Zug weiter.',
+            options: ['Man muss einen anderen Weg fahren.', 'Man fährt mit einem anderen Zug weiter.', 'Man nimmt den Zug an einem bestimmten Ort.']
+          },
+          {
+            word: 'den Zug am Gleis nehmen',
+            answer: 'Man nimmt den Zug an einem bestimmten Ort.',
+            options: ['Man nimmt den Zug an einem bestimmten Ort.', 'Der Zug fährt nicht.', 'Man kann ohne Probleme fahren.']
+          },
+          {
+            word: 'planmäßige Ankunft',
+            answer: 'Der Zug kommt pünktlich an.',
+            options: ['Es gibt keinen Verkehr mehr.', 'Der Zug kommt pünktlich an.', 'Der Regen hört langsam auf.']
+          },
+          {
+            word: 'die Umleitung',
+            answer: 'Man muss einen anderen Weg fahren.',
+            options: ['Man muss einen anderen Weg fahren.', 'Man kann ohne Probleme fahren.', 'Etwas ist kaputt am Auto.']
+          },
+          {
+            word: 'der Stau hat sich aufgelöst',
+            answer: 'Es gibt keinen Verkehr mehr.',
+            options: ['Es gibt keinen Verkehr mehr.', 'Die Miete wird teurer.', 'Es gibt teils Sonne und teils Regen.']
+          },
+          {
+            word: 'freie Fahrt haben',
+            answer: 'Man kann ohne Probleme fahren.',
+            options: ['Man kann ohne Probleme fahren.', 'Man fährt mit einem anderen Zug weiter.', 'Hilfe auch nachts oder am Wochenende.']
+          }
+        ]
+      },
+      {
+        title: 'Gruppe 2: Arbeit & Alltag',
+        subtitle: 'Wählen Sie die richtige Bedeutung.',
+        items: [
+          {
+            word: 'der Kursleiter',
+            answer: 'Eine Person, die einen Kurs leitet.',
+            options: ['Eine Person, die einen Kurs leitet.', 'Eine Person, die kurz hilft.', 'Eine Person, die an einem Kurs teilnimmt.']
+          },
+          {
+            word: 'der Kursteilnehmer',
+            answer: 'Eine Person, die an einem Kurs teilnimmt.',
+            options: ['Eine Person, die ein Projekt organisiert.', 'Eine Person, die an einem Kurs teilnimmt.', 'Eine Person, die einen Kurs leitet.']
+          },
+          {
+            word: 'die Projektleiterin',
+            answer: 'Eine Person, die ein Projekt organisiert.',
+            options: ['Eine Person, die kurz hilft.', 'Eine Person, die ein Projekt organisiert.', 'Eine Person, die an einem Kurs teilnimmt.']
+          },
+          {
+            word: 'die Weiterbildung',
+            answer: 'Etwas Neues lernen im Beruf.',
+            options: ['Ein Treffen planen.', 'Etwas Neues lernen im Beruf.', 'Ein Kurs oder Training.']
+          },
+          {
+            word: 'die Schulung',
+            answer: 'Ein Kurs oder Training.',
+            options: ['Ein Kurs oder Training.', 'Ein Spiel, bei dem man etwas gewinnen kann.', 'Etwas schon oft gemacht haben.']
+          },
+          {
+            word: 'etwas in die Schulung einbauen',
+            answer: 'Etwas in einen Kurs integrieren.',
+            options: ['Etwas in einen Kurs integrieren.', 'Viel über ein Thema wissen.', 'Online gehen.']
+          },
+          {
+            word: 'sich mit etwas auskennen',
+            answer: 'Viel über ein Thema wissen.',
+            options: ['Viel über ein Thema wissen.', 'Etwas schon oft gemacht haben.', 'Ein Treffen planen.']
+          },
+          {
+            word: 'Erfahrung haben',
+            answer: 'Etwas schon oft gemacht haben.',
+            options: ['Etwas schon oft gemacht haben.', 'Ein flexibles Rohr.', 'Ein Dokument: Man sagt offiziell ja.']
+          },
+          {
+            word: 'die Aushilfe',
+            answer: 'Eine Person, die kurz hilft.',
+            options: ['Eine Person, die kurz hilft.', 'Eine Person, die einen Kurs leitet.', 'Eine wichtige Nummer bei Problemen.']
+          },
+          {
+            word: 'einen Termin ausmachen',
+            answer: 'Ein Treffen planen.',
+            options: ['Ein Treffen planen.', 'Allein und ohne Stress sein.', 'Besondere Gerichte.']
+          }
+        ]
+      },
+      {
+        title: 'Gruppe 3: Notfälle & Probleme',
+        subtitle: 'Wählen Sie die richtige Bedeutung.',
+        items: [
+          {
+            word: 'die Notfallnummer',
+            answer: 'Eine Nummer für Notfälle.',
+            options: ['Eine Nummer für Notfälle.', 'Ein Kurs oder Training.', 'Die Miete wird teurer.']
+          },
+          {
+            word: 'der Bereitschaftsdienst',
+            answer: 'Hilfe auch nachts oder am Wochenende.',
+            options: ['Hilfe auch nachts oder am Wochenende.', 'Eine Organisation für Mieter.', 'Man nimmt den Zug an einem bestimmten Ort.']
+          },
+          {
+            word: 'außerhalb unserer Sprechzeiten',
+            answer: 'Wenn das Büro geschlossen ist.',
+            options: ['Wenn das Büro geschlossen ist.', 'Wenn es sehr wichtig ist.', 'Der größte Preis.']
+          },
+          {
+            word: 'in dringenden Fällen',
+            answer: 'Wenn es sehr wichtig ist.',
+            options: ['Wenn es sehr wichtig ist.', 'Der Zug fährt nicht.', 'Ein Programm für Kinder.']
+          },
+          {
+            word: 'der Schaden am Wagen',
+            answer: 'Etwas ist kaputt am Auto.',
+            options: ['Etwas ist kaputt am Auto.', 'Der Regen hört langsam auf.', 'Online gehen.']
+          },
+          {
+            word: 'die Entwarnung',
+            answer: 'Es gibt keine Gefahr mehr.',
+            options: ['Es gibt keine Gefahr mehr.', 'Nicht sicher.', 'Ein Spiel, bei dem man etwas gewinnen kann.']
+          }
+        ]
+      },
+      {
+        title: 'Gruppe 4: Freizeit, Technik & Sonstiges',
+        subtitle: 'Wählen Sie die richtige Bedeutung.',
+        items: [
+          {
+            word: 'das Gewinnspiel',
+            answer: 'Ein Spiel, bei dem man etwas gewinnen kann.',
+            options: ['Ein Spiel, bei dem man etwas gewinnen kann.', 'Ein Kurs oder Training.', 'Ein flexibles Rohr.']
+          },
+          {
+            word: 'der Hauptpreis',
+            answer: 'Der größte Preis.',
+            options: ['Der größte Preis.', 'Etwas ist kaputt am Auto.', 'Eine Person persönlich sehen.']
+          },
+          {
+            word: 'ausgewählte Spezialitäten',
+            answer: 'Besondere Gerichte.',
+            options: ['Besondere Gerichte.', 'Es gibt keinen Verkehr mehr.', 'Ein Treffen planen.']
+          },
+          {
+            word: 'hausgemachtes Eis',
+            answer: 'Eis, das selbst gemacht ist.',
+            options: ['Eis, das selbst gemacht ist.', 'Der Zug kommt pünktlich an.', 'Eine Person, die kurz hilft.']
+          },
+          {
+            word: 'das Wetter ist zweigeteilt',
+            answer: 'Es gibt teils Sonne und teils Regen.',
+            options: ['Es gibt teils Sonne und teils Regen.', 'Ein Programm für Kinder.', 'Man fährt mit einem anderen Zug weiter.']
+          },
+          {
+            word: 'der Regen zieht ab',
+            answer: 'Der Regen hört langsam auf.',
+            options: ['Der Regen hört langsam auf.', 'Wenn das Büro geschlossen ist.', 'Die Miete wird teurer.']
+          },
+          {
+            word: 'die Maschinen anschließen',
+            answer: 'Geräte verbinden.',
+            options: ['Geräte verbinden.', 'Ein Spiel, bei dem man etwas gewinnen kann.', 'Der größte Preis.']
+          },
+          {
+            word: 'die Mieterhöhung',
+            answer: 'Die Miete wird teurer.',
+            options: ['Die Miete wird teurer.', 'Der Zug fährt nicht.', 'Viel über ein Thema wissen.']
+          },
+          {
+            word: 'der Mieterverein',
+            answer: 'Eine Organisation für Mieter.',
+            options: ['Eine Organisation für Mieter.', 'Eine Person, die an einem Kurs teilnimmt.', 'Der Regen hört langsam auf.']
+          },
+          {
+            word: 'der Schlauch',
+            answer: 'Ein flexibles Rohr.',
+            options: ['Ein flexibles Rohr.', 'Etwas Neues lernen im Beruf.', 'Ein Programm für Kinder.']
+          },
+          {
+            word: 'die Einverständniserklärung',
+            answer: 'Ein Dokument: Man sagt offiziell ja.',
+            options: ['Ein Dokument: Man sagt offiziell ja.', 'Der Zug fährt nicht.', 'Es gibt keinen Verkehr mehr.']
+          },
+          {
+            word: 'gefährlich',
+            answer: 'Nicht sicher.',
+            options: ['Nicht sicher.', 'Der größte Preis.', 'Eine Person, die kurz hilft.']
+          },
+          {
+            word: 'ihre Ruhe haben',
+            answer: 'Allein und ohne Stress sein.',
+            options: ['Allein und ohne Stress sein.', 'Ein flexibles Rohr.', 'Eine Nummer für Notfälle.']
+          },
+          {
+            word: 'ins Netz gehen',
+            answer: 'Online gehen.',
+            options: ['Online gehen.', 'Ein Treffen planen.', 'Der Zug kommt pünktlich an.']
+          },
+          {
+            word: 'die Kindersendung',
+            answer: 'Ein Programm für Kinder.',
+            options: ['Ein Programm für Kinder.', 'Wenn es sehr wichtig ist.', 'Es gibt keine Gefahr mehr.']
+          },
+          {
+            word: 'Freund „in echt“ treffen',
+            answer: 'Eine Person persönlich sehen.',
+            options: ['Eine Person persönlich sehen.', 'Man muss einen anderen Weg fahren.', 'Ein Kurs oder Training.']
+          },
+          {
+            word: 'weder ein Smartphone noch einen Computer',
+            answer: 'Kein Handy und kein Computer haben.',
+            options: ['Kein Handy und kein Computer haben.', 'Der Regen hört langsam auf.', 'Eine Person, die ein Projekt organisiert.']
+          }
+        ]
+      }
+    ];
+
+    let currentGroup = 0;
+
+    function buildGroup(index) {
+      const group = groups[index];
+      document.getElementById('progressText').textContent = `Seite ${index + 1} von ${groups.length}`;
+      document.getElementById('groupTitle').textContent = group.title;
+      document.getElementById('groupSubtitle').textContent = group.subtitle;
+      document.getElementById('prevBtn').style.visibility = index === 0 ? 'hidden' : 'visible';
+      document.getElementById('nextBtn').textContent = index === groups.length - 1 ? 'Fertig' : 'Weiter';
+
+      const taskList = document.getElementById('taskList');
+      taskList.innerHTML = '';
+
+      group.items.forEach((item, itemIndex) => {
+        const block = document.createElement('div');
+        block.className = 'task-item';
+
+        const label = document.createElement('label');
+        label.className = 'task-label';
+        label.setAttribute('for', `group-${index}-item-${itemIndex}`);
+        label.textContent = `${itemIndex + 1}. ${item.word}`;
+
+        const select = document.createElement('select');
+        select.id = `group-${index}-item-${itemIndex}`;
+        select.dataset.group = index;
+        select.dataset.item = itemIndex;
+        select.dataset.answer = item.answer;
+        select.innerHTML = '<option value="">Bitte wählen</option>' + item.options.map(option => `<option value="${option}">${option}</option>`).join('');
+
+        if (item.userAnswer) {
+          select.value = item.userAnswer;
+        }
+
+        select.addEventListener('change', (e) => {
+          groups[index].items[itemIndex].userAnswer = e.target.value;
+        });
+
+        const feedback = document.createElement('div');
+        feedback.className = 'feedback';
+        feedback.id = `feedback-${index}-${itemIndex}`;
+
+        block.appendChild(label);
+        block.appendChild(select);
+        block.appendChild(feedback);
+        taskList.appendChild(block);
+      });
+
+      const result = document.getElementById('groupResult');
+      result.textContent = 'Noch nicht geprüft.';
+      result.className = 'result-box neutral';
+    }
+
+    function checkCurrentGroup() {
+      const group = groups[currentGroup];
+      let correct = 0;
+
+      group.items.forEach((item, itemIndex) => {
+        const select = document.getElementById(`group-${currentGroup}-item-${itemIndex}`);
+        const feedback = document.getElementById(`feedback-${currentGroup}-${itemIndex}`);
+        const user = select.value;
+
+        item.userAnswer = user;
+        feedback.textContent = '';
+        feedback.className = 'feedback';
+        select.style.borderColor = '#cbd5e1';
+
+        if (user === item.answer) {
+          correct++;
+          select.style.borderColor = '#16a34a';
+          feedback.textContent = 'Richtig';
+          feedback.classList.add('correct');
+        } else if (user !== '') {
+          select.style.borderColor = '#dc2626';
+          feedback.textContent = `Nicht richtig. Richtige Lösung: ${item.answer}`;
+          feedback.classList.add('incorrect');
+        }
+      });
+
+      group.checked = true;
+      group.correctCount = correct;
+
+      const result = document.getElementById('groupResult');
+      result.textContent = `Ergebnis in dieser Gruppe: ${correct} von ${group.items.length} richtig.`;
+      result.className = 'result-box ' + (correct === group.items.length ? 'success' : 'error');
+
+      updateFinalResult();
+    }
+
+    function nextGroup() {
+      if (currentGroup < groups.length - 1) {
+        currentGroup++;
+        buildGroup(currentGroup);
+      } else {
+        document.getElementById('quizCard').classList.add('hidden');
+        document.getElementById('finishCard').classList.remove('hidden');
+        updateFinalResult();
+      }
+    }
+
+    function prevGroup() {
+      if (currentGroup > 0) {
+        currentGroup--;
+        buildGroup(currentGroup);
+      }
+    }
+
+    function goToGroup(index) {
+      currentGroup = index;
+      document.getElementById('finishCard').classList.add('hidden');
+      document.getElementById('quizCard').classList.remove('hidden');
+      buildGroup(currentGroup);
+    }
+
+    function updateFinalResult() {
+      let totalCorrect = 0;
+      let totalItems = 0;
+      let checkedGroups = 0;
+
+      groups.forEach(group => {
+        totalItems += group.items.length;
+        totalCorrect += group.correctCount || 0;
+        if (group.checked) checkedGroups++;
+      });
+
+      const final = document.getElementById('finalResult');
+      final.textContent = `Gesamtergebnis: ${totalCorrect} von ${totalItems} richtig. Geprüfte Gruppen: ${checkedGroups} von ${groups.length}.`;
+      final.className = 'result-box ' + (checkedGroups === groups.length && totalCorrect === totalItems ? 'success' : 'neutral');
+    }
+
+    function showAllSolutions() {
+      groups.forEach(group => {
+        group.items.forEach(item => {
+          item.userAnswer = item.answer;
+        });
+      });
+      goToGroup(0);
+    }
+
+    function resetAll() {
+      groups.forEach(group => {
+        group.checked = false;
+        group.correctCount = 0;
+        group.items.forEach(item => {
+          item.userAnswer = '';
+        });
+      });
+      goToGroup(0);
+    }
+
+    buildGroup(currentGroup);
+    updateFinalResult();
+  </script>
+</body>
+</html>
